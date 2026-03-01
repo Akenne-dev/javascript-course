@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>icy- Coldstone | login</title>
+    <link
+      rel="shortcut icon"
+      href="https://images.ctfassets.net/j8tkpy1gjhi5/3XkhegQQ2e6rrkNN7wmhSN/9d77162770d42bfaeea74a849052593c/desktop-fullbleed-image__2_.png?w=4000&fm=webp&q=80"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="login.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css"
+    />
+    <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
+    <style>
+      .login-message {
+        font-size: 28px;
+        font-weight: 700;
+        color: rgb(0, 242, 255);
+        text-shadow:
+          2px 2px 4px rgba(0, 0, 0, 0.4),
+          0 0 10px rgba(100, 216, 255, 0.6),
+          0 0 20px rgba(255, 50, 100, 0.4);
+        text-align: center;
+        margin-top: 15px;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: all 0.5s ease;
+        white-space: nowrap;
+      }
+
+      .login-message.active {
+        opacity: 1;
+        transform: translateY(0);
+        animation: glowPulse 1.5s infinite alternate;
+      }
+    </style>
+  </head>
+
+  <body>
+    <p id="text" class="login-message"></p>
+    <div class="container right-panel-active">
+      <div class="container__form container--signup">
+        <form action="#" class="form" id="form1">
+          <h2 class="form__title">Log in</h2>
+          <input type="email" placeholder="Email" class="input" id="email" />
+
+          <div class="password-box">
+            <input
+              type="password"
+              placeholder="Password"
+              class="input"
+              id="password"
+            />
+            <i
+              class="fas fa-eye"
+              style="color: #ffffff"
+              id="togglePassword"
+              onclick="showPass()"
+            ></i>
+          </div>
+
+          <button type="button" id="signUpBtn" class="btn" onclick="logIn()">
+            Log In
+          </button>
+          <br />
+          <p class="forgot">
+            <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+          </p>
+
+          <div id="resetModal" class="modal">
+            <div class="modal-content">
+              <span id="closeReset" class="close">&times;</span>
+              <h3>Reset Your Password</h3>
+              <input
+                type="email"
+                id="resetEmail"
+                placeholder="Enter your email"
+              />
+
+              <button id="sendResetBtn">Send Reset Link</button>
+            </div>
+          </div>
+
+          <div class="dont">
+            <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+          </div>
+        </form>
+      </div>
+
+      <div class="container__overlay">
+        <div class="overlay">
+          <div class="overlay__panel overlay--left"></div>
+          <div class="overlay__panel overlay--right"></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDiQFlVoX51_YvgqMiTj3iWqrE2iXm9UQc",
+    authDomain: "novapp-e44c4.firebaseapp.com",
+    projectId: "novapp-e44c4",
+    storageBucket: "novapp-e44c4.firebasestorage.app",
+    messagingSenderId: "876633388806",
+    appId: "1:876633388806:web:2b05a7ae8d97e585535087",
+  };
+
+  const app = firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  function showPass() {
+    let input = document.getElementById("password");
+    let icon = document.getElementById("togglePassword");
+
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("fa-eye");
+      icon.classList.add("fa-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.remove("fa-eye-slash");
+      icon.classList.add("fa-eye");
+    }
+  }
+
+  function logIn() {
+    setTimeout(() => {
+      if (password.value.trim().length < 8) {
+        alert("password must be at least 8 characters");
+        return;
+      }
+
+      let load = document.getElementById("signUpBtn");
+      load.textContent = "Loading...";
+      load.disabled = true;
+
+      firebase
+        .auth()
+        .signInWithEmailAndPassword(email.value.trim(), password.value.trim())
+        .then((userCredential) => {
+          var user = userCredential.user;
+          text.innerHTML = "✨ Log in successful! Redirecting...";
+          text.classList.add("active");
+
+          location.href = "dashboard.html";
+        })
+        .catch((error) => {
+          var errorCode = error.code;
+          var errorMessage = error.message;
+          alert(errorMessage);
+
+          load.textContent = "Log In";
+          load.disabled = false;
+        });
+    }, 1500);
+  }
+
+  document.getElementById("forgotPasswordLink").onclick = () => {
+    document.getElementById("resetModal").style.display = "flex";
+  };
+
+  document.getElementById("closeReset").onclick = () => {
+    document.getElementById("resetModal").style.display = "none";
+  };
+
+  document.getElementById("sendResetBtn").onclick = () => {
+    const email = document.getElementById("resetEmail").value;
+
+    if (!email) {
+      alert("Enter your email first!");
+      return;
+    }
+
+    firebase
+      .auth()
+      .sendPasswordResetEmail(email)
+      .then(() => {
+        alert("Password reset link sent! Check your email.");
+        document.getElementById("resetModal").style.display = "none";
+      })
+      .catch((error) => {
+        alert(error.message);
+      });
+  };
+</script>

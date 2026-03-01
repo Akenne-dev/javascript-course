@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IcyColdstone</title>
+    <link
+      rel="shortcut icon"
+      href="https://images.ctfassets.net/j8tkpy1gjhi5/3XkhegQQ2e6rrkNN7wmhSN/9d77162770d42bfaeea74a849052593c/desktop-fullbleed-image__2_.png?w=4000&fm=webp&q=80"
+      type="image/x-icon"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+
+        background: linear-gradient(235deg, #7c4d4d, #2a0b17, #3d0d1e);
+        color: #ffdce9;
+        overflow-x: hidden;
+      }
+
+      nav {
+        width: 100%;
+        background: rgba(20, 0, 10, 0.7);
+        border-bottom: 1px solid rgba(255, 60, 120, 0.3);
+        backdrop-filter: blur(12px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 40px;
+        position: fixed;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 3px 18px rgba(255, 20, 80, 0.25);
+      }
+
+      nav .logo {
+        font-size: 26px;
+        font-weight: 700;
+        color: #ff3d84;
+        text-shadow: 0 0 18px rgba(255, 60, 120, 0.5);
+      }
+
+      nav ul {
+        display: flex;
+        gap: 25px;
+      }
+
+      nav ul li {
+        list-style: none;
+      }
+
+      nav ul li a {
+        text-decoration: none;
+        color: #ffb7cd;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      nav ul li a:hover {
+        color: #ff3d84;
+      }
+
+      .menu-icon {
+        display: none;
+        font-size: 32px;
+        color: #ff3d84;
+        cursor: pointer;
+      }
+
+      .mobile-nav {
+        display: none;
+        flex-direction: column;
+        background: rgba(30, 0, 10, 0.95);
+        width: 100%;
+        padding: 20px;
+        backdrop-filter: blur(12px);
+      }
+
+      .mobile-nav a {
+        color: #ffb7cd;
+        padding: 19px 0;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(255, 50, 100, 0.3);
+        text-decoration: none;
+      }
+
+      .hero {
+        margin-top: 100px;
+        display: flex;
+        align-items: center;
+        padding: 60px 8%;
+        gap: 40px;
+      }
+
+      .hero-text {
+        flex: 1;
+      }
+
+      .hero-text h1 {
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #ff3d84;
+        text-shadow: 0 0 20px rgba(255, 0, 70, 0.45);
+      }
+
+      .hero-text p {
+        margin-top: 20px;
+        font-size: 18px;
+        color: #ffd9e7;
+        line-height: 1.6;
+      }
+
+      .hero-btn {
+        margin-top: 25px;
+        padding: 14px 28px;
+        background: #ff1e6a;
+        color: white;
+        border-radius: 35px;
+        text-decoration: none;
+        font-weight: 600;
+        box-shadow: 0 8px 25px rgba(255, 0, 90, 0.45);
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        width: 40%;
+        justify-content: space-around;
+      }
+
+      .hero-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 40, 120, 0.55);
+      }
+
+      .hero-img {
+        flex: 1.5;
+      }
+
+      .hero-img img {
+        width: 100%;
+        border-radius: 30px;
+        box-shadow: 0 10px 30px rgba(255, 0, 70, 0.25);
+      }
+
+      .section-title {
+        text-align: center;
+        margin: 80px 0 40px;
+        font-size: 38px;
+        font-weight: 700;
+        color: #ff3d84;
+        text-shadow: 0 0 15px rgba(255, 0, 70, 0.4);
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        padding: 0 8%;
+      }
+
+      .feature-box {
+        background: rgba(15, 0, 10, 0.7);
+        padding: 25px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 60, 120, 0.25);
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(255, 0, 60, 0.18);
+        transition: 0.3s;
+      }
+
+      .feature-box:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 8px 30px rgba(255, 0, 70, 0.33);
+      }
+
+      .feature-box img {
+        width: 100%;
+        border-radius: 15px;
+        margin-bottom: 15px;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        padding: 40px 8% 80px;
+        gap: 30px;
+      }
+
+      .gallery img {
+        width: 100%;
+        height: 280px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(255, 0, 70, 0.25);
+        transition: 0.3s;
+      }
+
+      .gallery img:hover {
+        transform: scale(1.05);
+      }
+
+      footer {
+        background: #100008;
+        border-top: 1px solid rgba(255, 50, 90, 0.28);
+        padding: 35px 15px;
+        text-align: center;
+        margin-top: 80px;
+      }
+
+      footer p {
+        color: #ffb7cd;
+        margin: 6px 0;
+      }
+
+      @media (max-width: 850px) {
+        nav ul {
+          display: none;
+        }
+        .menu-icon {
+          display: block;
+        }
+        .hero {
+          flex-direction: column;
+          text-align: center;
+        }
+        .hero-text h1 {
+          font-size: 40px;
+        }
+      }
+
+      @media (max-width: 500px) {
+        .hero-text h1 {
+          font-size: 32px;
+        }
+        .gallery img {
+          height: 150px;
+        }
+        .hero-btn {
+          width: 55%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <div class="logo">IcyColdstone</div>
+      <ul>
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Flavors</a></li>
+        <li><a href="#">Menu</a></li>
+        <li><a href="#">Gallery</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+      <div class="menu-icon" onclick="toggleMenu()">☰</div>
+    </nav>
+
+    <div class="mobile-nav">
+      <a href="#">Home</a>
+      <a href="#">Flavors</a>
+      <a href="#">Menu</a>
+      <a href="#">Gallery</a>
+      <a href="#">Contact</a>
+    </div>
+
+    <section class="hero">
+      <div class="hero-text">
+        <h1>The Sweetest Ice Cream in Town</h1>
+        <p>
+          Dive into a world of seductive flavors — Every scoop is a taste of
+          happiness, fresh, delicious, and unforgettable.
+        </p>
+        <br />
+        <a href="signup.html" class="hero-btn"
+          >Get Started
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            height="21px"
+            viewBox="0 -960 960 960"
+            width="21px"
+            fill="#FFFFFF"
+          >
+            <path
+              d="m321-80-71-71 329-329-329-329 71-71 400 400L321-80Z"
+            /></svg
+        ></a>
+      </div>
+
+      <div class="hero-img">
+        <img src="online-image-hero.jpg" />
+      </div>
+    </section>
+
+    <h2 class="section-title">Our Hot Specials🔥</h2>
+
+    <div class="features">
+      <div class="feature-box">
+        <img src="hot-product-one-online.jpg" />
+        <h3>Blackberry Strawberry Fusion</h3>
+        <p>Deep, dark berry richness.</p>
+      </div>
+
+      <div class="feature-box">
+        <img src="hot-three-product-online.jpg" />
+        <h3>Midnight Strawberry Swirl</h3>
+        <p>Bold flavor, creamy texture.</p>
+      </div>
+
+      <div class="feature-box">
+        <img src="hot-two-product-online.jpg" />
+        <h3>Dark Chocolate Strawberry</h3>
+        <p>Luxury dipped indulgence.</p>
+      </div>
+
+      <div class="feature-box">
+        <img src="hot-four-product-online.jpg" />
+        <h3>Blush Pink Delight</h3>
+        <p>Pretty, soft, irresistible.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">IcyColdstone Gallery</h2>
+
+    <div class="gallery">
+      <img src="bowl-with-delicious-ice-cream-cookies_23-2149681929.jpg" />
+      <img
+        src="ice-cream-with-chocolate-syrup-white-background_70216-754.jpg"
+      />
+      <img src="top-view-delicious-creamy-ice-cream_23-2150796486.jpg" />
+      <img src="bowl-tasty-ice-cream-with-sweet-jam-white_392895-9376.jpg" />
+      <img
+        src="delicious-ice-cream-scoops-bowl-with-waffle-sticks_1046006-236.jpg"
+      />
+      <img src="ice-cream-scoops-bowl-white-background_488220-3940.jpg" />
+      <img
+        src="lovethemed-ice-cream-bowl-with-mixed-scoops-waffle-cones-strawberries-heart-sprinkles_1293074-3073.jpg"
+      />
+      <img
+        src="delicious-chocolate-mint-ice-creams-high-angle_23-2150096675.jpg"
+      />
+    </div>
+
+    <footer>
+      <p>IcyColdstone — Creamy, Sweet & Addictive.</p>
+      <p>© 2025 All Rights Reserved.</p>
+    </footer>
+  </body>
+</html>
+<script>
+  function toggleMenu() {
+    const mobileNav = document.querySelector(".mobile-nav");
+    mobileNav.style.display =
+      mobileNav.style.display === "flex" ? "none" : "flex";
+  }
+</script>

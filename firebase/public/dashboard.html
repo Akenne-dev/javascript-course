@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IcyColdstone Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="dashboard.css" />
+    <link
+      rel="shortcut icon"
+      href="https://images.ctfassets.net/j8tkpy1gjhi5/3XkhegQQ2e6rrkNN7wmhSN/9d77162770d42bfaeea74a849052593c/desktop-fullbleed-image__2_.png?w=4000&fm=webp&q=80"
+      type="image/x-icon"
+    />
+    <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.6.0/firebase-database-compat.js"></script>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="top-left">
+        <h1>IcyColdstone Dashboard 🍦</h1>
+        <h2>Welcome <span id="username">Loading...</span> 👋</h2>
+      </div>
+    </div>
+
+    <div class="dashboard">
+      <div class="banner">
+        <h2>Your Ice Cream Heaven 😍</h2>
+        <p>Track flavors & manage everything smoothly.</p>
+      </div>
+      <div class="card" onclick="flavour()"><h2>🍨 Popular Flavours</h2></div>
+      <div class="card"><h2>📊 Sales Overview</h2></div>
+      <div class="card"><h2>🧁 New Additions</h2></div>
+      <div class="card"><h2>👤 Customers</h2></div>
+    </div>
+
+    <button id="logoutBtn">Log Out</button>
+    <div id="chat-btn"><i class="fas fa-comments"></i></div>
+
+    <div id="chat-box">
+      <div class="chat-header">
+        <h3>IcyColdstone Group Chat 🍦</h3>
+        <i class="fas fa-times" id="closeChat"></i>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-input">
+        <input type="text" id="messageInput" placeholder="Type a message..." />
+        <button id="sendMsgBtn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </body>
+</html>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiQFlVoX51_YvgqMiTj3iWqrE2iXm9UQc",
+      authDomain: "novapp-e44c4.firebaseapp.com",
+      projectId: "novapp-e44c4",
+      storageBucket: "novapp-e44c4.firebasestorage.app",
+      messagingSenderId: "876633388806",
+      appId: "1:876633388806:web:2b05a7ae8d97e585535087",
+      databaseURL: "https://novapp-e44c4-default-rtdb.firebaseio.com",
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+z
+    const usernameEl = document.getElementById("username");
+    const messagesEl = document.getElementById("chatMessages");
+    const chatBtn = document.getElementById("chat-btn");
+    const chatBox = document.getElementById("chat-box");
+    const closeChat = document.getElementById("closeChat");
+    const sendBtn = document.getElementById("sendMsgBtn");
+    const messageInput = document.getElementById("messageInput");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    auth.onAuthStateChanged((user) => {
+      if (!user) location.href = "login.html";
+
+      let rawName = user.displayName || user.email;
+      let titleName = toTitleCase(rawName);
+      usernameEl.textContent = titleName;
+
+      function toTitleCase(name) {
+        return name.replace(/\w\S*/g, (txt) => {
+          return txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase();
+        });
+      }
+
+      loadMessages();
+    });
+
+    function flavour() {
+      alert("coming soon");
+    }
+
+    chatBtn.addEventListener("click", () => (chatBox.style.display = "flex"));
+    closeChat.addEventListener("click", () => (chatBox.style.display = "none"));
+
+    sendBtn.addEventListener("click", sendMessage);
+    messageInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function formatTimeWithAMPM() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      const ampm = hours >= 12 ? "PM" : "AM";
+
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+
+      return `${hours}:${minutes} ${ampm}`;
+    }
+
+    function formatChatDate(dateString) {
+      const msgDate = new Date(dateString);
+      const today = new Date();
+
+      const diff = (today - msgDate) / (1000 * 60 * 60 * 24);
+
+      if (diff < 1 && msgDate.getDate() === today.getDate()) return "Today";
+      if (diff < 2 && msgDate.getDate() === today.getDate() - 1)
+        return "Yesterday";
+
+      return msgDate.toLocaleDateString([], {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
+    }
+
+    function sendMessage() {
+      const user = auth.currentUser;
+      const msg = messageInput.value.trim();
+      if (!msg) return;
+
+      const now = new Date();
+
+      db.ref("chats")
+        .push({
+          sender: user.displayName || user.email,
+          email: user.email,
+          message: msg,
+          time: formatTimeWithAMPM(),
+          date: now.toDateString(),
+          isDeleted: false,
+        })
+        .then(() => (messageInput.value = ""));
+    }
+
+    window.startEditMessage = (key, chatEl) => {
+      const msgTextEl = chatEl.querySelector(".msg-text");
+      if (!msgTextEl || msgTextEl.querySelector(".deleted-msg")) return;
+
+      const oldText = msgTextEl.textContent;
+
+      const textarea = document.createElement("textarea");
+      textarea.value = oldText;
+      textarea.className = "edit-input";
+      textarea.style.width = "100%";
+      textarea.style.minHeight = "50px";
+      textarea.style.resize = "none";
+      textarea.style.padding = "6px";
+      textarea.style.fontSize = "14px";
+      textarea.style.borderRadius = "12px";
+      textarea.style.marginTop = "5px";
+      textarea.style.boxSizing = "border-box";
+
+      textarea.addEventListener("input", () => {
+        textarea.style.height = "auto";
+        textarea.style.height = textarea.scrollHeight + "px";
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.textContent = "✅";
+      saveBtn.className = "edit-save-btn";
+      saveBtn.style.marginTop = "5px";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.textContent = "❌";
+      cancelBtn.className = "edit-cancel-btn";
+      cancelBtn.style.marginTop = "5px";
+      cancelBtn.style.marginLeft = "5px";
+
+      msgTextEl.style.display = "none";
+
+      chatEl.appendChild(textarea);
+      chatEl.appendChild(saveBtn);
+      chatEl.appendChild(cancelBtn);
+      textarea.focus();
+
+      saveBtn.addEventListener("click", () => {
+        const newMsg = textarea.value.trim();
+        if (newMsg && newMsg !== oldText) {
+          db.ref("chats/" + key).update({ message: newMsg });
+        }
+        chatEl.removeChild(textarea);
+        chatEl.removeChild(saveBtn);
+        chatEl.removeChild(cancelBtn);
+        msgTextEl.style.display = "inline";
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        chatEl.removeChild(textarea);
+        chatEl.removeChild(saveBtn);
+        chatEl.removeChild(cancelBtn);
+        msgTextEl.style.display = "inline";
+      });
+    };
+
+    function loadMessages() {
+      db.ref("chats").on("value", (snapshot) => {
+        const data = snapshot.val() || {};
+        messagesEl.innerHTML = "";
+
+        messagesEl.innerHTML += `<div class="chat-info-bar">
+        Share your ideas, sweet updates & ice-cream vibes! 💖
+      </div>`;
+
+        let lastDate = "";
+
+        Object.entries(data).forEach(([key, chat]) => {
+          if (chat.date && chat.date !== lastDate) {
+            messagesEl.innerHTML += `<div class="date-divider">
+            <span>${formatChatDate(chat.date)}</span>
+          </div>`;
+            lastDate = chat.date;
+          }
+
+          const isMe =
+            chat.sender ===
+            (auth.currentUser.displayName || auth.currentUser.email);
+
+          messagesEl.innerHTML += `
+  <p ondblclick="deleteMessage('${key}', ${isMe})" class="msg ${isMe ? "me" : "other"}">
+
+    ${
+      isMe && !chat.isDeleted
+        ? `<i class="fas fa-pencil edit-icon" onclick="startEditMessage('${key}', this.parentElement)"></i>`
+        : ""
+    }
+
+    <b>${chat.sender}:</b>
+
+    <span class="msg-text">
+      ${chat.isDeleted ? '<i class="deleted-msg">Message deleted</i>' : chat.message}
+    </span>
+
+    <br>
+    <small style="display: flex; justify-content: flex-end; margin-top: 10px;">${chat.time}</small>
+  </p>
+`;
+        });
+
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      });
+    }
+
+    window.deleteMessage = (key, canDelete) => {
+      if (!canDelete) return alert("Only your messages can be deleted");
+      if (confirm("Delete this message?")) {
+        db.ref("chats/" + key).update({ isDeleted: true });
+      }
+    };
+
+    logoutBtn.addEventListener("click", () => {
+      if (confirm("Logout?"))
+        auth.signOut().then(() => (location.href = "login.html"));
+    });
+  });
+</script>
